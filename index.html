@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>CAD: Free Online 2D CAD and DWG Editor in Your Browser</title>
+    <meta name="description" content="Free online 2D CAD in your browser. Draw precise plans and parts, dimension and hatch them, and open, edit and save DWG and DXF files. No install." />
+    <link rel="canonical" href="https://cad.puter.com/" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'">
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#eef0f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1e25" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CAD" />
+    <meta property="og:title" content="CAD: free online 2D CAD in your browser" />
+    <meta property="og:description" content="Free online 2D CAD: draft precise plans and parts, dimension them and work with DWG and DXF files, with nothing to install." />
+    <meta property="og:url" content="https://cad.puter.com/" />
+    <meta property="og:image" content="https://cad.puter.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="CAD, free online 2D CAD right in your browser, with a dimensioned flange drawing open in the app." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" href="./favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="./icons/icon-192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <script>
+      // Apply a forced theme before first paint to avoid a flash. data-scheme is
+      // the theme in effect, for the homepage (src/home/home.js keeps it current).
+      (function () {
+        var root = document.documentElement, t = null;
+        try { t = localStorage.getItem('cad.theme'); } catch (e) {}
+        if (t === 'light' || t === 'dark') root.dataset.theme = t;
+        root.dataset.scheme = t === 'light' || t === 'dark' ? t : window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      })();
+      // Homepage or app, also before first paint. The homepage is for new visitors:
+      // not for people who are signed in, have opened the app before (anything it
+      // stored besides the theme, which the homepage can set too), installed it,
+      // came from Puter (puter.* parameters), or followed an "Open" link (?app) or
+      // a link to the sample drawing (?sample).
+      (function () {
+        var app = /[?&]((app|sample)(?=[=&]|$)|puter\.)/.test(location.search);
+        try {
+          app = app || navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+          app = app || !!sessionStorage.getItem('puter.auth.token.v2');
+          for (var i = 0; !app && i < localStorage.length; i++) {
+            var key = localStorage.key(i);
+            app = key === 'puter.auth.token' || key === 'puter.auth.token.v2' || (key.indexOf('cad.') === 0 && key !== 'cad.theme');
+          }
+        } catch (e) {}
+        document.documentElement.dataset.view = 'app';
+        document.title = 'CAD';
+      })();
+    </script>
+    <!-- Privacy-friendly analytics by Plausible -->
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://cad.puter.com/#website",
+            "url": "https://cad.puter.com/",
+            "name": "CAD",
+            "inLanguage": "en",
+            "publisher": {
+              "@type": "Organization",
+              "name": "Puter",
+              "url": "https://puter.com/"
+            }
+          },
+          {
+            "@type": "WebApplication",
+            "name": "CAD",
+            "url": "https://cad.puter.com/",
+            "description": "Free online 2D CAD in your browser. Draw precise plans and parts, dimension and hatch them, and open, edit and save DWG and DXF files. No install.",
+            "applicationCategory": "DesignApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript and WebGL 2",
+            "image": "https://cad.puter.com/icons/icon-512.png",
+            "screenshot": "https://cad.puter.com/og-image.png",
+            "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "featureList": [
+              "2D drafting with object snaps and polar tracking",
+              "Dimensions, leaders, text and text styles",
+              "Hatching with automatic island detection",
+              "Layers and blocks",
+              "DWG and DXF import and export",
+              "Plotting to PDF and PNG",
+              "Touch support on phones and tablets",
+              "Works offline as an installed app"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Is CAD really free?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Drawing, editing, dimensions, hatching, layers, blocks, DWG and DXF files and plotting are all free to use, with no trial period."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do I need an account?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Open CAD and start drawing. Drawings open from and save to your device, and open drawings are kept in this browser between visits. A free Puter account adds files in your Puter cloud drive and settings that follow you to any device."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can it open AutoCAD DWG files?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. CAD opens DWG files from AutoCAD R13 to 2018, the format current versions of AutoCAD still save, and DXF files. It saves drawings as DWG (2004 format) by default, or as DXF (R2000), so other CAD programs can open them. To look at a file right away, drop it on the DWG viewer or the DXF viewer."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What can I export?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Plots as PDF or PNG on ISO, ANSI and architectural paper sizes, fitted to the paper or to a scale such as 1:50. The drawing itself can also be exported as SVG, PNG, PDF, DWG or DXF."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Will it feel familiar if I know AutoCAD?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Much of it will. There is a command line with autocomplete, object snaps, polar tracking and grips, a ribbon, layers and blocks, and coordinates are typed as x,y, @dx,dy or @distance<angle."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does it work on phones and tablets?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Tap to pick, drag to pan and pinch to zoom, and phones get a tool bar in place of the ribbon. A larger screen is more comfortable for detailed work."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is CAD open source?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. CAD is released under the AGPL-3.0 license, and its source code is available on GitHub."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <script type="module" crossorigin src="./assets/index-B7HikRVR.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/launch-BvcYWYG1.js">
+    <link rel="modulepreload" crossorigin href="./assets/platform-C2FEIhom.js">
+    <link rel="stylesheet" crossorigin href="./assets/launch-DgZRtR-W.css">
+  </head>
+  <body>
+    <noscript><p class="noscript">CAD needs JavaScript to run. Turn it on in your browser to open the app.</p></noscript>
+    <!-- The homepage, for new visitors. The script in <head> hides it for everyone
+         else, and src/entry.js removes it when the app opens. Its line art is
+         drawn from computed geometry (tangents, fillets, clipped hatching). -->
+    <div id="home">
+      <a class="home-skip" href="#home-main">Skip to content</a>
+
+      <header class="site-header" data-header>
+        <div class="container header-inner">
+          <a class="brand" href="#home"><img src="./assets/icon-128-CytPQRHD.png" width="28" height="28" alt="" /><span class="brand-name">CAD</span></a>
+          <nav class="site-nav" aria-label="Main">
+            <ul role="list">
+              <li><a href="#tools">Tools</a></li>
+              <li><a href="#features">Features</a></li>
+              <li><a href="#faq">FAQ</a></li>
+            </ul>
+          </nav>
+          <div class="header-actions">
+            <svg class="icon icon-solid" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
+            <a class="button button-primary button-small" href="./?app" data-open-app>Open CAD</a>
+          </div>
+        </div>
+      </header>
+
+      <main id="home-main" tabindex="-1">
+        <section class="hero" aria-labelledby="hero-title">
+          <!-- At the two screen edges: the flange of the first screenshot, and the corner of a floor plan. -->
+          <div class="hero-art" aria-hidden="true">
+            <svg class="art art-left" viewBox="0 0 520 640" focusable="false"><g transform="rotate(-17 70 300)"><g class="c-blue"><circle class="ln" cx="70" cy="300" r="210" /><circle class="ln" cx="70" cy="300" r="105" /><circle class="ln" cx="70" cy="300" r="70" /><circle class="ln" cx="206.4" cy="221.2" r="19.2" /><circle class="ln" cx="70" cy="142.5" r="19.2" /><circle class="ln" cx="-66.4" cy="221.2" r="19.2" /><circle class="ln" cx="-66.4" cy="378.8" r="19.2" /><circle class="ln" cx="70" cy="457.5" r="19.2" /><circle class="ln" cx="206.4" cy="378.8" r="19.2" /></g><g class="c-red"><circle class="ln cl" cx="70" cy="300" r="157.5" /><path class="ln cl" d="M-164 300L304 300" /><path class="ln cl" d="M70 66L70 534" /><path class="ln cl" d="M179.1 237L233.7 205.5" /><path class="ln cl" d="M-39.1 237L-93.7 205.5" /><path class="ln cl" d="M-39.1 363L-93.7 394.5" /><path class="ln cl" d="M179.1 363L233.7 394.5" /></g><g class="c-green"><path class="ln" d="M282.2 177.5A245 245 0 0 0 70 55" /><path class="ln" d="M228.3 208.6L289.1 173.5" /><path class="ln" d="M70 117.2L70 47" /><path class="fl" d="M282.2 177.5L275.1 171.2L280.3 168.2Z" /><path class="fl" d="M70 55L79 52L79 58Z" /></g></g></svg>
+            <svg class="art art-right" viewBox="0 0 520 640" focusable="false"><g transform="rotate(14 285 200)"><g class="c-blue"><path class="ln" d="M285 200L373 200" /><path class="ln" d="M478.6 200L564 200" /><path class="ln" d="M298.2 213.2L373 213.2" /><path class="ln" d="M478.6 213.2L527 213.2" /><path class="ln" d="M536.9 213.2L564 213.2" /><path class="ln" d="M285 200L285 288" /><path class="ln" d="M285 420L285 530" /><path class="ln" d="M285 609.2L285 653.2" /><path class="ln" d="M285 653.2L564 653.2" /><path class="ln" d="M298.2 640L527 640" /><path class="ln" d="M536.9 640L564 640" /><path class="ln" d="M298.2 213.2L298.2 288" /><path class="ln" d="M298.2 420L298.2 530" /><path class="ln" d="M298.2 609.2L298.2 640" /><path class="ln" d="M285 288L298.2 288" /><path class="ln" d="M285 420L298.2 420" /><path class="ln" d="M285 530L298.2 530" /><path class="ln" d="M285 609.2L298.2 609.2" /><path class="ln" d="M373 200L373 213.2" /><path class="ln" d="M478.6 200L478.6 213.2" /><path class="ln" d="M527 213.2L527 354" /><path class="ln" d="M527 424.4L527 640" /><path class="ln" d="M536.9 213.2L536.9 354" /><path class="ln" d="M536.9 424.4L536.9 640" /><path class="ln" d="M527 354L536.9 354" /><path class="ln" d="M527 424.4L536.9 424.4" /></g><g class="c-cyan"><path class="ln" d="M373 200L478.6 200" /><path class="ln" d="M373 206.6L478.6 206.6" /><path class="ln" d="M373 213.2L478.6 213.2" /><path class="ln" d="M285 288L285 420" /><path class="ln" d="M291.6 288L291.6 420" /><path class="ln" d="M298.2 288L298.2 420" /></g><g class="c-green"><path class="ln" d="M298.2 609.2L377.4 609.2" /><path class="ln" d="M298.2 530A79.2 79.2 0 0 1 377.4 609.2" /><path class="ln" d="M536.9 354L607.3 354" /><path class="ln" d="M536.9 424.4A70.4 70.4 0 0 0 607.3 354" /></g><g class="c-red"><path class="ln" d="M276.2 147.2L564 147.2" /><path class="ln" d="M285 193.4L285 138.4" /><path class="ln" d="M279 153.2L291 141.2" /><path class="ln" d="M373 193.4L373 138.4" /><path class="ln" d="M367 153.2L379 141.2" /><path class="ln" d="M478.6 193.4L478.6 138.4" /><path class="ln" d="M472.6 153.2L484.6 141.2" /><path class="ln" d="M532 193.4L532 138.4" /><path class="ln" d="M526 153.2L538 141.2" /><path class="ln" d="M232.2 191.2L232.2 662" /><path class="ln" d="M278.4 200L223.4 200" /><path class="ln" d="M226.2 206L238.2 194" /><path class="ln" d="M278.4 288L223.4 288" /><path class="ln" d="M226.2 294L238.2 282" /><path class="ln" d="M278.4 420L223.4 420" /><path class="ln" d="M226.2 426L238.2 414" /><path class="ln" d="M278.4 530L223.4 530" /><path class="ln" d="M226.2 536L238.2 524" /><path class="ln" d="M278.4 609.2L223.4 609.2" /><path class="ln" d="M226.2 615.2L238.2 603.2" /><path class="ln" d="M278.4 653.2L223.4 653.2" /><path class="ln" d="M226.2 659.2L238.2 647.2" /></g></g></svg>
+          </div>
+          <div class="container">
+            <div class="hero-copy">
+              <h1 id="hero-title"><span class="hero-line">Free online 2D CAD.</span> <span class="hero-line hero-line-accent">Right in your browser.</span></h1>
+              <p class="hero-lede">Draw precise plans and parts, dimension and hatch them, and open, edit and save DWG and DXF files.</p>
+              <a class="button button-primary button-large" href="./?app" data-open-app>Open CAD <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+            </div>
+
+            <div class="showcase" data-tabs>
+              <h2 class="sr-only">A look inside CAD</h2>
+              <div class="tabs" role="tablist" aria-label="Choose a screen to preview">
+                <button class="tab" type="button" role="tab" id="tab-drafting" aria-controls="panel-drafting" aria-selected="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12.99 6.74 1.93 3.44" /><path d="M19.136 12a10 10 0 0 1-14.271 0" /><path d="m21 21-2.16-3.84" /><path d="m3 21 8.02-14.26" /><circle cx="12" cy="5" r="2" /></svg>Drafting</button>
+                <button class="tab" type="button" role="tab" id="tab-plan" aria-controls="panel-plan" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>Floor plans</button>
+                <button class="tab" type="button" role="tab" id="tab-layers" aria-controls="panel-layers" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></svg>Layers</button>
+                <button class="tab" type="button" role="tab" id="tab-blocks" aria-controls="panel-blocks" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.536 11.293a1 1 0 0 0 0 1.414l2.376 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z" /><path d="M2.297 11.293a1 1 0 0 0 0 1.414l2.377 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414L6.088 8.916a1 1 0 0 0-1.414 0z" /><path d="M8.916 17.912a1 1 0 0 0 0 1.415l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.415l-2.377-2.376a1 1 0 0 0-1.414 0z" /><path d="M8.916 4.674a1 1 0 0 0 0 1.414l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z" /></svg>Blocks</button>
+                <button class="tab" type="button" role="tab" id="tab-plot" aria-controls="panel-plot" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" /><rect x="6" y="14" width="12" height="8" rx="1" /></svg>Plotting</button>
+              </div>
+              <div class="panels">
+            <div class="panel is-active" role="tabpanel" id="panel-drafting" aria-labelledby="tab-drafting">
+              <figure class="window">
+                <div class="window-bar" aria-hidden="true">
+                  <span class="window-controls"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-nav"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6" /></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6" /></svg></span></span>
+                  <span class="window-url"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>cad.puter.com</span>
+                </div>
+                <img class="shot-light" src="./assets/drafting-light-1600-wu3hR2jO.webp" srcset="./assets/drafting-light-960-OxZHcyRD.webp 960w, ./assets/drafting-light-1600-wu3hR2jO.webp 1600w" sizes="(min-width: 1200px) 1134px, calc(100vw - 34px)" width="1600" height="900" alt="A flange drawn in CAD: a front view with six bolt holes on a pitch circle and a hatched section A-A, fully dimensioned, with the outer circle selected and its center, radius and diameter shown in the Properties palette." loading="lazy" decoding="async" data-first />
+                <img class="shot-dark" src="./assets/drafting-dark-1600-Y3k174O8.webp" srcset="./assets/drafting-dark-960-DDJwkXu_.webp 960w, ./assets/drafting-dark-1600-Y3k174O8.webp 1600w" sizes="(min-width: 1200px) 1134px, calc(100vw - 34px)" width="1600" height="900" alt="A flange drawn in CAD: a front view with six bolt holes on a pitch circle and a hatched section A-A, fully dimensioned, with the outer circle selected and its center, radius and diameter shown in the Properties palette." loading="lazy" decoding="async" data-first />
+              </figure>
+              <div class="panel-caption">
+                <p><strong>Drafting</strong> to exact sizes, with object snaps, polar tracking and typed coordinates.</p>
+                <a class="text-link" href="./?app" data-open-app>Open CAD <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+              </div>
+            </div>
+            <div class="panel" role="tabpanel" id="panel-plan" aria-labelledby="tab-plan">
+              <figure class="window">
+                <div class="window-bar" aria-hidden="true">
+                  <span class="window-controls"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-nav"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6" /></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6" /></svg></span></span>
+                  <span class="window-url"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>cad.puter.com</span>
+                </div>
+                <img class="shot-light" src="./assets/plan-light-1600-B7VMXtSj.webp" srcset="./assets/plan-light-960-BJazZzjJ.webp 960w, ./assets/plan-light-1600-B7VMXtSj.webp 1600w" sizes="(min-width: 1200px) 1134px, calc(100vw - 34px)" width="1600" height="900" alt="A one-bedroom house plan with walls, doors, windows, furniture and a dimension string in feet and inches around the outside." loading="lazy" decoding="async" />
+                <img class="shot-dark" src="./assets/plan-dark-1600-Bk4Vp8mN.webp" srcset="./assets/plan-dark-960-DEm_xyAb.webp 960w, ./assets/plan-dark-1600-Bk4Vp8mN.webp 1600w" sizes="(min-width: 1200px) 1134px, calc(100vw - 34px)" width="1600" height="900" alt="A one-bedroom house plan with walls, doors, windows, furniture and a dimension string in feet and inches around the outside." loading="lazy" decoding="async" />
+              </figure>
+              <div class="panel-caption">
+                <p><strong>Floor plans</strong> in feet and inches or in metric, with architectural dimensions.</p>
+                <a class="text-link" href="./?app" data-open-app>Open CAD <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+              </div>
+            </div>
+            <div class="panel" role="tabpanel" id="panel-layers" aria-labelledby="tab-layers">
+              <figure class="window">
+                <div class="window-bar" aria-hidden="true">
+                  <span class="window-controls"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-nav"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6" /></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6" /></svg></span></span>
+                  <span class="window-url"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>cad.puter.com</span>
+                </div>
+                <img class="shot-light" src="./assets/layers-light-1600-C6NfSApK.webp" srcset="./assets/layers-light-960-wCVhl6dH.webp 960w, ./assets/layers-light-1600-C6NfSApK.webp 1600w" sizes="(min-width: 1200px) 1134px, calc(100vw - 34px)" width="1600" height="900" alt="The house plan beside the Layers palette, which lists layers for walls, doors, windows, furniture, dimensions and room names with their colors and linetypes." loading="lazy" decoding="async" />
+                <img class="shot-dark" src="./assets/layers-dark-1600-Bi8NoUxC.webp" srcset="./assets/layers-dark-960-yS19PI2L.webp 960w, ./assets/layers-dark-1600-Bi8NoUxC.webp 1600w" sizes="(min-width: 1200px) 1134px, calc(100vw - 34px)" width="1600" height="900" alt="The house plan beside the Layers palette, which lists layers for walls, doors, windows, furniture, dimensions and room names with their colors and linetypes." loading="lazy" decoding="async" />
+              </figure>
+              <div class="panel-caption">
+                <p><strong>Layers</strong> give every kind of object its own color, linetype and lineweight, and can be turned off, frozen or locked.</p>
+                <a class="text-link" href="./?app" data-open-app>Open CAD <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+              </div>
+            </div>
+            <div class="panel" role="tabpanel" id="panel-blocks" aria-labelledby="tab-blocks">
+              <figure class="window">
+                <div class="window-bar" aria-hidden="true">
+                  <span class="window-controls"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-nav"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6" /></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6" /></svg></span></span>
+                  <span class="window-url"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>cad.puter.com</span>
+                </div>
+                <img class="shot-light" src="./assets/blocks-light-1600-Cu0Lw91-.webp" srcset="./assets/blocks-light-960-BoxQOHR8.webp 960w, ./assets/blocks-light-1600-Cu0Lw91-.webp 1600w" sizes="(min-width: 1200px) 1134px, calc(100vw - 34px)" width="1600" height="900" alt="The Blocks palette with thumbnails of the furniture and door blocks used in the house plan." loading="lazy" decoding="async" />
+                <img class="shot-dark" src="./assets/blocks-dark-1600-VEz0d3cW.webp" srcset="./assets/blocks-dark-960-tnSmfAO3.webp 960w, ./assets/blocks-dark-1600-VEz0d3cW.webp 1600w" sizes="(min-width: 1200px) 1134px, calc(100vw - 34px)" width="1600" height="900" alt="The Blocks palette with thumbnails of the furniture and door blocks used in the house plan." loading="lazy" decoding="async" />
+              </figure>
+              <div class="panel-caption">
+                <p><strong>Blocks</strong> are drawn once and inserted again and again, at any scale and rotation.</p>
+                <a class="text-link" href="./?app" data-open-app>Open CAD <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+              </div>
+            </div>
+            <div class="panel" role="tabpanel" id="panel-plot" aria-labelledby="tab-plot">
+              <figure class="window">
+                <div class="window-bar" aria-hidden="true">
+                  <span class="window-controls"><span class="window-dots"><i></i><i></i><i></i></span><span class="window-nav"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6" /></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6" /></svg></span></span>
+                  <span class="window-url"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>cad.puter.com</span>
+                </div>
+                <img class="shot-light" src="./assets/plot-light-1600-DwzpoTHv.webp" srcset="./assets/plot-light-960-CzAUdB4p.webp 960w, ./assets/plot-light-1600-DwzpoTHv.webp 1600w" sizes="(min-width: 1200px) 1134px, calc(100vw - 34px)" width="1600" height="900" alt="The Plot dialog printing the flange drawing on ISO A4 paper in landscape at a scale of 1:1, with a preview of the sheet." loading="lazy" decoding="async" />
+                <img class="shot-dark" src="./assets/plot-dark-1600-BCcpOnkI.webp" srcset="./assets/plot-dark-960-BEHGrLLM.webp 960w, ./assets/plot-dark-1600-BCcpOnkI.webp 1600w" sizes="(min-width: 1200px) 1134px, calc(100vw - 34px)" width="1600" height="900" alt="The Plot dialog printing the flange drawing on ISO A4 paper in landscape at a scale of 1:1, with a preview of the sheet." loading="lazy" decoding="async" />
+              </figure>
+              <div class="panel-caption">
+                <p><strong>Plotting</strong> to PDF or PNG on ISO, ANSI and architectural paper sizes, to scale.</p>
+                <a class="text-link" href="./?app" data-open-app>Open CAD <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+              </div>
+            </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <script>
+          // The first screenshot is on screen from the start: load the shown theme's
+          // now. Left lazy in the markup, it costs people who skip the homepage nothing.
+          (function (root) {
+            var img = root.dataset.view === 'home' && document.querySelector('.shot-' + root.dataset.scheme + '[data-first]');
+            if (img) { img.fetchPriority = 'high'; img.loading = 'eager'; }
+          })(document.documentElement);
+        </script>
+
+        <section class="section" id="tools" aria-labelledby="tools-title">
+          <div class="container">
+            <header class="section-header">
+              <h2 id="tools-title">From the first line to the finished sheet.</h2>
+              <p>The drafting tools you know, in one app: draw, edit, annotate and plot, then hand over a DWG.</p>
+            </header>
+            <ul class="posters" role="list">
+              <li class="poster" data-tone="blue">
+                <div class="poster-stage"><svg class="poster-art" viewBox="0 0 320 180" aria-hidden="true" focusable="false"><circle class="ln c f1" cx="218" cy="96" r="46" /><path class="ln c cl" d="M160 96L276 96" /><path class="ln c cl" d="M218 38L218 154" /><path class="ln c" d="M34 40L64 40" /><path class="ln c" d="M64 40A30 30 0 0 1 94 70" /><path class="ln c" d="M94 70L94 116" /><path class="ln c" d="M94 116A30 30 0 0 0 124 146" /><path class="ln c" d="M124 146L128 146" /><path class="ln c" d="M128 146L180 70" /><path class="ln c f3" d="M123 141L133 141L133 151L123 151Z" /><circle class="ln c" cx="180" cy="70" r="6" /><path class="ln c" d="M172 64L188 64" /></svg></div>
+                <div class="poster-body">
+                  <p class="poster-kind">Precise input</p>
+                  <h3>Drawing</h3>
+                  <p class="poster-text">Lines, polylines, circles, arcs, ellipses and splines, placed exactly with object snaps, polar tracking and typed coordinates.</p>
+                </div>
+              </li>
+              <li class="poster" data-tone="orange">
+                <div class="poster-stage"><svg class="poster-art" viewBox="0 0 320 180" aria-hidden="true" focusable="false"><path class="ln c dash" d="M179.9 146L214 146" /><path class="ln c dash" d="M214 146L233 117.7" /><path class="ln c" d="M40 146L179.9 146" /><path class="ln c" d="M179.9 146A64 64 0 0 0 233 117.7" /><path class="ln c" d="M233 117.7L292 30" /><path class="ln c cl" d="M179.9 82L179.9 146" /><path class="ln c cl" d="M179.9 82L233 117.7" /><path class="ln c" d="M174.9 82L184.9 82" /><path class="ln c" d="M179.9 77L179.9 87" /><path class="ln c f3" d="M35.5 141.5L44.5 141.5L44.5 150.5L35.5 150.5Z" /><path class="ln c f3" d="M175.4 141.5L184.4 141.5L184.4 150.5L175.4 150.5Z" /><path class="ln c f3" d="M228.5 113.2L237.5 113.2L237.5 122.2L228.5 122.2Z" /><path class="ln c f3" d="M287.5 25.5L296.5 25.5L296.5 34.5L287.5 34.5Z" /></svg></div>
+                <div class="poster-body">
+                  <p class="poster-kind">Modify</p>
+                  <h3>Editing</h3>
+                  <p class="poster-text">Move, copy, rotate, offset, trim, extend, fillet, chamfer and array. Drag a grip to stretch, move, rotate or scale.</p>
+                </div>
+              </li>
+              <li class="poster" data-tone="green">
+                <div class="poster-stage"><svg class="poster-art" viewBox="0 0 320 180" aria-hidden="true" focusable="false"><path class="ln c f1" d="M78 70L238 70L238 140L78 140Z" /><circle class="ln c paper" cx="196" cy="111" r="17" /><path class="ln c cl" d="M172 111L220 111" /><path class="ln c cl" d="M196 87L196 135" /><path class="ln c" d="M78 145L78 174" /><path class="ln c" d="M238 145L238 174" /><path class="ln c" d="M78 168L238 168" /><path class="fl c" d="M78 168L87 165L87 171Z" /><path class="fl c" d="M238 168L229 171L229 165Z" /><rect class="bar" x="142" y="156" width="32" height="7" rx="3.5" /><path class="ln c" d="M73 70L40 70" /><path class="ln c" d="M73 140L40 140" /><path class="ln c" d="M46 70L46 140" /><path class="fl c" d="M46 70L49 79L43 79Z" /><path class="fl c" d="M46 140L43 131L49 131Z" /><rect class="bar" x="34" y="93" width="7" height="24" rx="3.5" /><path class="ln c" d="M205.8 97.1L228.7 64.3" /><path class="ln c" d="M228.7 64.3L254.7 64.3" /><path class="fl c" d="M205.8 97.1L208.5 88L213.4 91.4Z" /><rect class="bar" x="230.7" y="52.3" width="24" height="7" rx="3.5" /></svg></div>
+                <div class="poster-body">
+                  <p class="poster-kind">Dimensions and text</p>
+                  <h3>Annotation</h3>
+                  <p class="poster-text">Linear, aligned, angular, radius, diameter and ordinate dimensions, leaders and text, kept consistent by styles.</p>
+                </div>
+              </li>
+              <li class="poster" data-tone="purple">
+                <div class="poster-stage"><svg class="poster-art" viewBox="0 0 320 180" aria-hidden="true" focusable="false"><path class="f1 nostroke" d="M60 150L60 40L150 40L150 92L268 92L268 150L60 150Z" /><circle class="paper nostroke" cx="105" cy="96" r="22" /><path class="ln c thin" d="M60 41.8L61.8 40M60 54.6L74.6 40M60 67.3L87.3 40M60 80L100 40M60 92.7L112.7 40M60 105.5L125.5 40M60 118.2L83 95.2M104.2 74L138.2 40M60 130.9L85.2 105.7M114.7 76.2L150 40.9M60 143.6L90.8 112.8M121.8 81.8L150 53.6M66.4 150L99.2 117.2M126.2 90.2L150 66.4M79.1 150L112.4 116.7M125.7 103.4L150 79.1M91.8 150L150 91.8M104.6 150L162.6 92M117.3 150L175.3 92M130 150L188 92M142.7 150L200.7 92M155.5 150L213.5 92M168.2 150L226.2 92M180.9 150L238.9 92M193.7 150L251.7 92M206.4 150L264.4 92M219.1 150L268 101.1M231.8 150L268 113.8M244.6 150L268 126.6M257.3 150L268 139.3" /><path class="ln c" d="M60 150L60 40L150 40L150 92L268 92L268 150Z" /><circle class="ln c" cx="105" cy="96" r="22" /><rect class="paper nostroke" x="212" y="115" width="12" height="12" /><path class="ln c" d="M212 115L224 115L224 127L212 127Z" /><path class="ln c" d="M196 121L212 121" /><path class="ln c" d="M224 121L240 121" /><path class="ln c" d="M218 99L218 115" /><path class="ln c" d="M218 127L218 143" /></svg></div>
+                <div class="poster-body">
+                  <p class="poster-kind">Fills and patterns</p>
+                  <h3>Hatching</h3>
+                  <p class="poster-text">Click inside any closed area to hatch it. Islands are found for you. Choose a solid fill or a pattern, with its scale and angle.</p>
+                </div>
+              </li>
+              <li class="poster" data-tone="cyan">
+                <div class="poster-stage"><svg class="poster-art" viewBox="0 0 320 180" aria-hidden="true" focusable="false"><path class="ln c f1" d="M160 84L250.1 136L180.8 176L90.7 124Z" /><path class="ln c" d="M160 96L229.3 136" /><path class="ln c" d="M229.3 136L180.8 164" /><path class="ln c" d="M160 96L111.5 124" /><path class="ln c" d="M111.5 124L135.8 138" /><path class="ln c" d="M160 152L180.8 164" /><path class="ln c f2" d="M160 44L250.1 96L180.8 136L90.7 84Z" /><path class="ln c" d="M160 112L162 110.7L163.8 109.4L165.4 107.9L166.8 106.4L168 104.8L168.9 103.1L169.5 101.4L169.9 99.7L170 98L169.9 96.3L169.5 94.6L168.9 92.9L168 91.2L166.8 89.6L165.4 88.1L163.8 86.6L162 85.3L160 84" /><path class="ln c" d="M135.8 98L160 84" /><path class="ln c f3" d="M160 4L250.1 56L180.8 96L90.7 44Z" /><path class="ln c" d="M187.7 60L185.8 61L183.7 61.9L181.5 62.6L179.2 63.2L176.7 63.7L174.2 64L171.7 64.1L169.1 64.1L166.6 64L164.1 63.7L161.6 63.2L159.3 62.6L157.1 61.9L155 61L153.1 60L151.4 58.9L149.8 57.7L148.6 56.4L147.5 55.1L146.7 53.7L146.2 52.2L145.9 50.7L145.9 49.3L146.2 47.8L146.7 46.3L147.5 44.9L148.6 43.6L149.8 42.3L151.4 41.1L153.1 40L155 39L157.1 38.1L159.3 37.4L161.6 36.8L164.1 36.3L166.6 36L169.1 35.9L171.7 35.9L174.2 36L176.7 36.3L179.2 36.8L181.5 37.4L183.7 38.1L185.8 39L187.7 40L189.4 41.1L190.9 42.3L192.2 43.6L193.3 44.9L194.1 46.3L194.6 47.8L194.9 49.3L194.9 50.7L194.6 52.2L194.1 53.7L193.3 55.1L192.2 56.4L190.9 57.7L189.4 58.9Z" /><path class="ln c cl" d="M147.9 37L192.9 63" /><path class="ln c cl" d="M192.9 37L147.9 63" /></svg></div>
+                <div class="poster-body">
+                  <p class="poster-kind">Organize and reuse</p>
+                  <h3>Layers and blocks</h3>
+                  <p class="poster-text">Put each kind of object on its own layer, and draw repeated parts once as blocks to insert wherever they are needed.</p>
+                </div>
+              </li>
+              <li class="poster" data-tone="red">
+                <div class="poster-stage"><svg class="poster-art" viewBox="0 0 320 180" aria-hidden="true" focusable="false"><path class="ln c paper" d="M90 20L258 20L258 138.8L90 138.8Z" /><path class="ln c paper" d="M112 36L280 36L280 154.8L112 154.8Z" /><path class="ln c" d="M119 43L273 43L273 147.8L119 147.8Z" /><path class="ln c f2" d="M219 129.8L273 129.8L273 147.8L219 147.8Z" /><path class="ln c" d="M219 138.8L273 138.8" /><path class="ln c" d="M252.5 138.8L252.5 147.8" /><circle class="ln c" cx="164" cy="88" r="24" /><circle class="ln c" cx="164" cy="88" r="11" /><path class="ln c cl" d="M133 88L195 88" /><path class="ln c cl" d="M164 57L164 119" /><circle class="ln c" cx="176.7" cy="75.3" r="2.6" /><circle class="ln c" cx="151.3" cy="75.3" r="2.6" /><circle class="ln c" cx="151.3" cy="100.7" r="2.6" /><circle class="ln c" cx="176.7" cy="100.7" r="2.6" /><rect class="bar" x="210" y="66" width="40" height="5" rx="2.5" /><rect class="bar" x="210" y="77" width="32" height="5" rx="2.5" /><rect class="bar" x="210" y="88" width="36" height="5" rx="2.5" /></svg></div>
+                <div class="poster-body">
+                  <p class="poster-kind">DWG, DXF and PDF</p>
+                  <h3>Files and plotting</h3>
+                  <p class="poster-text">Open and save DWG and DXF files, and plot to PDF or PNG on standard paper sizes, fitted to the sheet or to scale.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="section ink section-features" id="features" aria-labelledby="features-title">
+          <svg class="art fi-art" viewBox="0 0 600 600" aria-hidden="true" focusable="false"><g class="c-blue"><circle class="ln" cx="380" cy="360" r="150" /><circle class="ln" cx="380" cy="360" r="129" /><circle class="ln" cx="380" cy="360" r="45" /><circle class="ln" cx="380" cy="360" r="21" /><circle class="ln" cx="120" cy="160" r="72" /><circle class="ln" cx="120" cy="160" r="61.9" /><circle class="ln" cx="120" cy="160" r="21.6" /><circle class="ln" cx="120" cy="160" r="10.1" /></g><g class="c-orange"><path class="ln" d="M440.6 222.8L149.1 94.1" /><path class="ln" d="M262.9 453.7L63.8 205" /></g><g class="c-grey"><path class="ln cl" d="M214 360L546 360" /><path class="ln cl" d="M380 194L380 526" /><path class="ln cl" d="M32 160L208 160" /><path class="ln cl" d="M120 72L120 248" /><path class="ln cl" d="M380 360L120 160" /><path class="ln cl" d="M380 360L440.6 222.8" /><path class="ln cl" d="M120 160L149.1 94.1" /><path class="ln cl" d="M380 360L262.9 453.7" /><path class="ln cl" d="M120 160L63.8 205" /></g></svg>
+          <div class="container">
+            <header class="section-header">
+              <h2 id="features-title">Real CAD, without the install.</h2>
+              <p>A free online alternative to AutoCAD, DraftSight and BricsCAD for 2D drawings, with no installer and no license to manage.</p>
+            </header>
+            <ul class="feature-ink" role="list">
+              <li data-tone="green"><span class="fi-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" /><path d="m9 12 2 2 4-4" /></svg></span><h3>Free to use</h3><p>Every tool is included. There is no trial period and no subscription.</p></li>
+              <li data-tone="blue"><span class="fi-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg></span><h3>Runs in your browser</h3><p>Open a tab and start drawing on Windows, macOS, Linux or ChromeOS. Drawings are rendered on your own device with WebGL.</p></li>
+              <li data-tone="orange"><span class="fi-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 21a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1" /><path d="M16 16a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1" /><path d="M21 6a2 2 0 0 0-.586-1.414l-2-2A2 2 0 0 0 17 2h-3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1z" /></svg></span><h3>Works with DWG and DXF</h3><p>Open DWG files from AutoCAD R13 to 2018 and DXF files. Save as DWG or DXF for any other CAD program.</p></li>
+              <li data-tone="purple"><span class="fi-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /><path d="M12 18h.01" /></svg></span><h3>Phones and tablets too</h3><p>Tap to pick, drag to pan and pinch to zoom, in layouts made for each screen size.</p></li>
+              <li data-tone="cyan"><span class="fi-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20h.01" /><path d="M8.5 16.429a5 5 0 0 1 7 0" /><path d="M5 12.859a10 10 0 0 1 5.17-2.69" /><path d="M19 12.859a10 10 0 0 0-2.007-1.523" /><path d="M2 8.82a15 15 0 0 1 4.177-2.643" /><path d="M22 8.82a15 15 0 0 0-11.288-3.764" /><path d="m2 2 20 20" /></svg></span><h3>Works offline</h3><p>Install CAD as an app and it opens without a connection. Open drawings are kept in the browser for recovery after a reload.</p></li>
+              <li data-tone="red"><span class="fi-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m18 16 4-4-4-4" /><path d="m6 8-4 4 4 4" /><path d="m14.5 4-5 16" /></svg></span><h3>Open source</h3><p>The code is public on GitHub<span class="sr-only"> (opens in a new tab)</span>. Read it, run it yourself, or help improve it.</p></li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="section" id="faq" aria-labelledby="faq-title">
+          <div class="container faq">
+            <header class="section-header">
+              <h2 id="faq-title">Questions, answered.</h2>
+              <p>The short version: it is free, it runs in your browser, and it reads and writes DWG.</p>
+            </header>
+            <div class="faq-list">
+              <details class="faq-item">
+                <summary><h3>Is CAD really free?</h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="M12 5v14" /></svg></summary>
+                <p>Yes. Drawing, editing, dimensions, hatching, layers, blocks, DWG and DXF files and plotting are all free to use, with no trial period.</p>
+              </details>
+              <details class="faq-item">
+                <summary><h3>Do I need an account?</h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="M12 5v14" /></svg></summary>
+                <p>No. Open CAD and start drawing. Drawings open from and save to your device, and open drawings are kept in this browser between visits. A free Puter account adds files in your Puter cloud drive and settings that follow you to any device.</p>
+              </details>
+              <details class="faq-item">
+                <summary><h3>Can it open AutoCAD DWG files?</h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="M12 5v14" /></svg></summary>
+                <p>Yes. CAD opens DWG files from AutoCAD R13 to 2018, the format current versions of AutoCAD still save, and DXF files. It saves drawings as DWG (2004 format) by default, or as DXF (R2000), so other CAD programs can open them. To look at a file right away, drop it on the <a href="/dwg-viewer/">DWG viewer</a> or the <a href="/dxf-viewer/">DXF viewer</a>.</p>
+              </details>
+              <details class="faq-item">
+                <summary><h3>What can I export?</h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="M12 5v14" /></svg></summary>
+                <p>Plots as PDF or PNG on ISO, ANSI and architectural paper sizes, fitted to the paper or to a scale such as 1:50. The drawing itself can also be exported as SVG, PNG, PDF, DWG or DXF.</p>
+              </details>
+              <details class="faq-item">
+                <summary><h3>Will it feel familiar if I know AutoCAD?</h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="M12 5v14" /></svg></summary>
+                <p>Much of it will. There is a command line with autocomplete, object snaps, polar tracking and grips, a ribbon, layers and blocks, and coordinates are typed as x,y, @dx,dy or @distance&lt;angle.</p>
+              </details>
+              <details class="faq-item">
+                <summary><h3>Does it work on phones and tablets?</h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="M12 5v14" /></svg></summary>
+                <p>Yes. Tap to pick, drag to pan and pinch to zoom, and phones get a tool bar in place of the ribbon. A larger screen is more comfortable for detailed work.</p>
+              </details>
+              <details class="faq-item">
+                <summary><h3>Is CAD open source?</h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="M12 5v14" /></svg></summary>
+                <p>Yes. CAD is released under the AGPL-3.0 license, and its source code is available on GitHub<span class="sr-only"> (opens in a new tab)</span>.</p>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section-cta" aria-labelledby="cta-title">
+          <div class="container">
+            <div class="ink cta-ink">
+              <svg class="art cta-art cta-art-left" viewBox="0 0 440 440" aria-hidden="true" focusable="false"><g class="c-grey"><path class="ln" d="M40 -10L40 400" /><path class="ln" d="M40 400L450 400" /><path class="ln" d="M60 -10L60 380" /><path class="ln" d="M60 380L450 380" /><path class="ln" d="M130 380L130 400" /><path class="ln" d="M210 380L210 400" /><path class="ln" d="M290 380L290 400" /><path class="ln" d="M370 380L370 400" /><path class="ln" d="M40 310L60 310" /><path class="ln" d="M40 230L60 230" /><path class="ln" d="M40 150L60 150" /><path class="ln" d="M40 70L60 70" /></g><g class="c-blue"><path class="ln" d="M340 138L250 86.1L160 138L160 242L250 293.9L340 242Z" /><circle class="ln" cx="250" cy="190" r="90" /><circle class="ln" cx="250" cy="190" r="51.8" /><path class="ln thin" d="M239.6 130.9A60 60 0 1 0 309.1 179.6" /></g><g class="c-red"><path class="ln cl" d="M128.1 190L371.9 190" /><path class="ln cl" d="M250 68.1L250 311.9" /></g></svg>
+              <svg class="art cta-art cta-art-right" viewBox="0 0 440 440" aria-hidden="true" focusable="false"><g class="c-grey"><path class="ln dash" d="M120 330L230 170" /><path class="ln dash" d="M155.2 236.4L408.5 410.5" /><path class="ln dash" d="M230 170L390 120" /><path class="ln dash" d="M302.8 122.1L395.9 419.8" /></g><g class="c-blue"><path class="ln" d="M120 330A276.9 276.9 0 0 1 390 120" /></g><g class="c-orange"><circle class="ln" cx="120" cy="330" r="6" /><path class="ln" d="M114 324L126 336" /><path class="ln" d="M114 336L126 324" /><circle class="ln" cx="230" cy="170" r="6" /><path class="ln" d="M224 164L236 176" /><path class="ln" d="M224 176L236 164" /><circle class="ln" cx="390" cy="120" r="6" /><path class="ln" d="M384 114L396 126" /><path class="ln" d="M384 126L396 114" /></g><g class="c-red"><path class="ln" d="M379.7 396.9L397.7 396.9" /><path class="ln" d="M388.7 387.9L388.7 405.9" /><path class="ln dash" d="M388.7 396.9L230 170" /></g></svg>
+              <img src="./icons/icon-192.png" width="80" height="80" alt="" loading="lazy" />
+              <h2 id="cta-title">Open a tab. Start drafting.</h2>
+              <p>No download and no account needed.</p>
+              <a class="button button-primary button-large" href="./?app" data-open-app>Open CAD <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="container footer-inner">
+          <div class="footer-brand">
+            <a class="brand" href="#home"><img src="./assets/icon-128-CytPQRHD.png" width="28" height="28" alt="" loading="lazy" /><span class="brand-name">CAD</span></a>
+            <p>Free online 2D CAD that runs in your browser.</p>
+            <address>Puter Technologies Inc.<br />PO Box 48361, Vancouver STN Bentall Centre<br />Vancouver, BC V7X 1N8</address>
+          </div>
+          <nav class="footer-nav" aria-label="Footer">
+            <div>
+              <h2>You might also like</h2>
+              <ul role="list">
+                <li>3D CAD<span class="sr-only"> (opens in a new tab)</span></li>
+                <li>Building Design<span class="sr-only"> (opens in a new tab)</span></li>
+                <li>3D Modeling<span class="sr-only"> (opens in a new tab)</span></li>
+                <li>Circuits<span class="sr-only"> (opens in a new tab)</span></li>
+                <li>SVG Editor<span class="sr-only"> (opens in a new tab)</span></li>
+                <li>Puter Office<span class="sr-only"> (opens in a new tab)</span></li>
+              </ul>
+            </div>
+            <div>
+              <h2>Project</h2>
+              <ul role="list">
+                <li>Source code<span class="sr-only"> (opens in a new tab)</span></li>
+                <li>Puter<span class="sr-only"> (opens in a new tab)</span></li>
+                <li><a href="/dwg-viewer/">DWG viewer</a></li>
+                <li><a href="/dxf-viewer/">DXF viewer</a></li>
+                <li><a href="#tools">Tools</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#faq">FAQ</a></li>
+              </ul>
+            </div>
+            <div>
+              <h2>Legal</h2>
+              <ul role="list">
+                <li>Terms<span class="sr-only"> (opens in a new tab)</span></li>
+                <li>Privacy<span class="sr-only"> (opens in a new tab)</span></li>
+              </ul>
+            </div>
+          </nav>
+        </div>
+        <div class="container footer-legal">
+          <div class="footer-legal-text">
+            <p>&copy; 2026 Puter Technologies Inc.</p>
+            <p>AutoCAD, DraftSight, BricsCAD and other names are trademarks of their respective owners.</p>
+          </div>
+          <fieldset class="theme-switch" data-theme-switch>
+            <legend class="sr-only">Color theme</legend>
+            <label title="System theme"><input class="sr-only" type="radio" name="home-theme" value="system" checked /><span class="theme-option"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" /></svg><span class="sr-only">System</span></span></label>
+            <label title="Light theme"><input class="sr-only" type="radio" name="home-theme" value="light" /><span class="theme-option"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg><span class="sr-only">Light</span></span></label>
+            <label title="Dark theme"><input class="sr-only" type="radio" name="home-theme" value="dark" /><span class="theme-option"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg><span class="sr-only">Dark</span></span></label>
+          </fieldset>
+        </div>
+      </footer>
+    </div>
+    <div id="app" aria-busy="true"></div>
+  </body>
+</html>

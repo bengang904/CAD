@@ -1,0 +1,1 @@
+function t(l){const i=[...l?.items||[]].filter(e=>e.kind==="file");return i.length?i.map(e=>({file:e.getAsFile(),handle:Promise.resolve(e.getAsFileSystemHandle?.()).catch(()=>null)})).filter(e=>e.file):[...l?.files||[]].map(e=>({file:e,handle:null}))}export{t as d};
